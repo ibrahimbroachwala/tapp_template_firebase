@@ -1,0 +1,7 @@
+Describe your app here: what it does, who it's for, and why they'll love it.
+
+• First key feature
+• Second key feature
+• Third key feature
+
+Questions or ideas? Use "Send feedback" in the app's Settings.

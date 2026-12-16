@@ -20,7 +20,7 @@ A Flutter starter template using **clean architecture**, **Riverpod 3** and **Fi
 | Settings screen | Theme, haptics, notifications, premium/restore, rate, share, feedback, privacy/terms, version, sign in/out |
 | Feedback | In-app feedback form (bug / idea / other + message) stored in **PostHog Surveys**, plus PostHog popup surveys (NPS, ratings) set up from the dashboard |
 | Helpers | In-app review (gated), share, haptics, connectivity, logger, upgrader (soft/force update) |
-| Tooling | FVM-pinned Flutter, launcher icons, native splash, package_rename, build scripts, fastlane uploads (TestFlight, Play internal/production) |
+| Tooling | FVM-pinned Flutter, launcher icons, native splash, package_rename, build scripts, fastlane uploads (TestFlight, Play internal/production) and store listings from `store/` |
 | iOS | Swift Package Manager only (no CocoaPods) |
 
 No tests are included, by design.
@@ -51,7 +51,8 @@ lib/
     settings/                Settings screen
     feedback/                In-app feedback form (answers a PostHog survey)
 scripts/                     gen, icons_splash, clean, build_android_apk, build_android_appbundle, build_ios
-fastlane/                    Fastfile: upload to TestFlight / Play (see Release builds)
+fastlane/                    Fastfile: upload builds and store listings (see Release builds)
+store/                       App Store + Google Play listing text, uploaded by fastlane
 Gemfile                      Ruby tools (fastlane)
 assets/icon/                 App icon + splash source images (placeholders)
 ```
@@ -340,19 +341,56 @@ Release builds use `--dart-define-from-file=keys.json --obfuscate --split-debug-
 | `bundle exec fastlane android production` | Uploads to Play **production as a draft**: review it and press **Roll out** in the Play Console |
 | `bundle exec fastlane android production rollout:0.2` | Uploads to production and releases it to **20%** of users (raise it later in the Play Console) |
 
-Only the build is uploaded. Store text, screenshots and release notes stay in App Store Connect / the Play Console.
+These upload only the build. Listing text is uploaded separately from `store/` (see **Store listings** below); screenshots and release notes stay in App Store Connect / the Play Console.
 
 **One-time setup**
 1. Ruby 3.3 or newer (`ruby -v`; macOS's built-in Ruby is too old, use [rbenv](https://github.com/rbenv/rbenv) or Homebrew). Then `bundle install` in the project folder, and commit the `Gemfile.lock` it creates.
-2. `cp fastlane/.env.example fastlane/.env` (gitignored) and fill it in. Keep the key files outside the repo, e.g. in `~/.keys/`.
-3. **iOS key:** App Store Connect → **Users and Access → Integrations → App Store Connect API** → generate a key with the **App Manager** role. Put its Key ID and Issuer ID in `.env`, download the `.p8` (only possible once) and set `ASC_KEY_PATH` to it.
-4. **Android key:** in Google Cloud, create a service account in any project, enable the **Google Play Android Developer API** there, and create a JSON key for it. Then **Play Console → Users and permissions → Invite new users** → the service account's email, with release permissions for this app. Set `PLAY_JSON_KEY_PATH` to the JSON file.
+2. fastlane needs a UTF-8 locale: add `export LANG=en_US.UTF-8` and `export LC_ALL=en_US.UTF-8` to `~/.zshrc`.
+3. `cp fastlane/.env.example fastlane/.env` (gitignored) and fill it in with the two keys below.
 
 **Before each upload**, raise the build number in `pubspec.yaml` (`version: 1.0.0+1` → `1.0.0+2`). Both stores reject a build number they have already received.
 
 **Play Store limits fastlane can't skip:**
 - The app must already exist in the Play Console, and its **first** `.aab` must be uploaded by hand (any track). After that, fastlane can upload.
 - New personal developer accounts must run a closed test (12+ testers for 14 days) before Google allows production. Until then, use `internal`.
+
+### Store keys
+
+One key per store, used for both build uploads and store listings. Keep the key files **outside the repo** (e.g. `~/.keys/`); `fastlane/.env` only holds their paths and IDs, and it is gitignored.
+
+| | App Store (iOS) | Google Play (Android) |
+|---|---|---|
+| Key | App Store Connect API key (`.p8` file) | Google Cloud service account (`.json` file) |
+| `.env` settings | `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH` | `PLAY_JSON_KEY_PATH` |
+| Access it needs | Role **App Manager** | Builds: **Release to testing tracks** and **Release to production**. Listings: **Manage store presence** |
+| One key for all your apps? | Yes, it covers the whole team | Yes, invite it once with account permissions, or per app |
+
+**App Store Connect API key**
+1. App Store Connect → **Users and Access → Integrations → App Store Connect API** → **Team Keys** → **+**. (The first time, the Account Holder has to request API access.)
+2. Name it (e.g. "fastlane"), role **App Manager**, **Generate**.
+3. Copy the **Issuer ID** (above the table) into `ASC_ISSUER_ID` and the key's **Key ID** into `ASC_KEY_ID`.
+4. **Download** the `AuthKey_<id>.p8` file (you can only download it once), move it to `~/.keys/`, and set `ASC_KEY_PATH` to its full path.
+
+**Google Play service account**
+1. [Google Cloud Console](https://console.cloud.google.com) → pick or create a project → **APIs & Services → Library** → enable **Google Play Android Developer API**.
+2. **IAM & Admin → Service accounts → Create service account** (e.g. "fastlane"). No Google Cloud roles are needed.
+3. Open it → **Keys → Add key → Create new key → JSON**. Move the downloaded file to `~/.keys/` and set `PLAY_JSON_KEY_PATH` to its full path.
+4. Play Console → **Users and permissions → Invite new users** → paste the service account's email. Under **App permissions** add your app (or use **Account permissions** for all apps) with **Release to production, exclude devices, and use Play App Signing**, **Release apps to testing tracks** and **Manage store presence**. **Invite user**.
+5. It can take a few hours (sometimes up to a day) before Google accepts the new key. If uploads fail with a permission error right after setup, wait and retry.
+
+Check a key without uploading anything: `bundle exec fastlane run validate_play_store_json_key json_key:<path>` for Play. For Apple, `bundle exec fastlane ios metadata` stops with a clear error if the key is wrong.
+
+### Store listings
+
+The listing text lives in [`store/`](store/README.md), so it's versioned and reviewed like code. Screenshots stay in the store consoles.
+
+| Command | Does |
+|---|---|
+| `bundle exec fastlane check_store` | Checks every text against the store's character limits and warns about leftover template text. No keys needed. |
+| `bundle exec fastlane ios metadata` | Uploads `store/ios` (name, subtitle, description, keywords, promotional text, URLs, copyright) to App Store Connect. Uses the version from `pubspec.yaml`, creating it in App Store Connect if needed. Doesn't submit for review. |
+| `bundle exec fastlane android metadata` | Uploads `store/android` (title, short and full description) to Google Play. Goes live after Google's review of the listing. |
+
+Both run `check_store` first. A file you delete is left unchanged in the store. Add languages as folders named with the store's locale code (`de-DE`, `fr-FR`, …). For an app that's already live, copy the current text into `store/` before the first upload.
 
 ## Notes
 

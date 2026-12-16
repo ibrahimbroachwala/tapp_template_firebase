@@ -6,11 +6,28 @@
 #   bundle exec fastlane android production              → Play production, as a draft
 #   bundle exec fastlane android production rollout:0.2  → Play production, live for 20% of users
 #
-# Keys: fastlane/.env (copy fastlane/.env.example). Setup: README → Release builds.
+#   bundle exec fastlane check_store                     → check the store/ texts against the store limits
+#   bundle exec fastlane ios metadata                    → upload store/ios to App Store Connect
+#   bundle exec fastlane android metadata                → upload store/android to Google Play
+#
+# Keys: fastlane/.env (copy fastlane/.env.example). Setup: README → Release builds → Store keys.
 # Before each upload, raise the build number in pubspec.yaml (`version: 1.0.0+2`):
 # both stores reject a build number they have already seen.
 
 ROOT = File.expand_path("..", __dir__)
+STORE = File.join(ROOT, "store")
+
+# Character limits of the store listing fields (store/README.md lists every file).
+STORE_LIMITS = {
+  "ios" => {
+    "name.txt" => 30, "subtitle.txt" => 30, "keywords.txt" => 100,
+    "promotional_text.txt" => 170, "description.txt" => 4000, "release_notes.txt" => 4000
+  },
+  "android" => { "title.txt" => 30, "short_description.txt" => 80, "full_description.txt" => 4000 }
+}.freeze
+
+# Text left over from the template, which shouldn't reach a store.
+STORE_PLACEHOLDERS = ["Tapp Template", "example.com", "Describe your app here", "Your Company"].freeze
 
 # Runs one of the project's scripts (they set up FVM, keys and code generation).
 def run_script(name)
@@ -24,15 +41,36 @@ def env!(name)
   value
 end
 
+def read_text(path)
+  File.read(path, encoding: "UTF-8").strip
+end
+
+# Fails when a store/ text is over its limit; warns about leftover template text.
+def check_store_text!(platform)
+  problems = []
+  Dir[File.join(STORE, platform, "**", "*.txt")].sort.each do |path|
+    text = read_text(path)
+    name = path.delete_prefix("#{ROOT}/")
+    limit = STORE_LIMITS[platform][File.basename(path)]
+    problems << "#{name}: #{text.length}/#{limit} characters" if limit && text.length > limit
+    placeholder = STORE_PLACEHOLDERS.find { |p| text.include?(p) }
+    UI.important("#{name} still has template text (\"#{placeholder}\")") if placeholder
+  end
+  UI.user_error!("Store text over the limit:\n#{problems.join("\n")}") unless problems.empty?
+  UI.success("store/#{platform}: every text is within the store limits")
+end
+
+desc "Check the store/ texts against the store limits (no upload, no keys needed)"
+lane :check_store do
+  check_store_text!("ios")
+  check_store_text!("android")
+end
+
 platform :ios do
   desc "Build the .ipa and upload it to TestFlight"
   lane :beta do
     # Check the key first, so a missing setting fails before a long build.
-    api_key = app_store_connect_api_key(
-      key_id: env!("ASC_KEY_ID"),
-      issuer_id: env!("ASC_ISSUER_ID"),
-      key_filepath: env!("ASC_KEY_PATH")
-    )
+    api_key = asc_api_key
 
     run_script("build_ios.sh")
     ipa = Dir[File.join(ROOT, "build/ios/ipa/*.ipa")].max_by { |f| File.mtime(f) }
@@ -45,6 +83,44 @@ platform :ios do
       skip_waiting_for_build_processing: true
     )
     # The same build can be submitted for App Store review from App Store Connect.
+  end
+
+  desc "Upload the store/ios texts to App Store Connect (no build, no screenshots)"
+  lane :metadata do
+    check_store_text!("ios")
+    upload_to_app_store(
+      api_key: asc_api_key,
+      app_identifier: ios_bundle_id,
+      # The App Store version the texts belong to; created in App Store Connect if it doesn't exist yet.
+      app_version: app_version,
+      metadata_path: File.join(STORE, "ios"),
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      force: true # skip the HTML preview
+    )
+  end
+
+  def asc_api_key
+    app_store_connect_api_key(
+      key_id: env!("ASC_KEY_ID"),
+      issuer_id: env!("ASC_ISSUER_ID"),
+      key_filepath: env!("ASC_KEY_PATH")
+    )
+  end
+
+  # The bundle id from the Xcode project, so a rename needs no change here.
+  def ios_bundle_id
+    project = File.read(File.join(ROOT, "ios/Runner.xcodeproj/project.pbxproj"), encoding: "UTF-8")
+    ids = project.scan(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/).flatten.reject { |id| id.include?("Tests") }
+    ids.first || UI.user_error!("PRODUCT_BUNDLE_IDENTIFIER not found in the Xcode project")
+  end
+
+  # "1.2.0" from `version: 1.2.0+5` in pubspec.yaml.
+  def app_version
+    pubspec = File.read(File.join(ROOT, "pubspec.yaml"), encoding: "UTF-8")
+    pubspec[/^version:\s*([^+\s]+)/, 1] || UI.user_error!("version not found in pubspec.yaml")
   end
 end
 
@@ -65,10 +141,24 @@ platform :android do
     end
   end
 
+  desc "Upload the store/android texts to Google Play (no build, no screenshots)"
+  lane :metadata do
+    check_store_text!("android")
+    upload_to_play_store(
+      json_key: play_json_key,
+      package_name: android_package_name,
+      metadata_path: File.join(STORE, "android"),
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
   private_lane :upload_aab do |options|
     # Check the key first, so a missing setting fails before a long build.
-    json_key = env!("PLAY_JSON_KEY_PATH")
-    UI.user_error!("Play key file not found: #{json_key}") unless File.exist?(json_key)
+    json_key = play_json_key
     package_name = android_package_name
 
     run_script("build_android_appbundle.sh")
@@ -85,6 +175,12 @@ platform :android do
       skip_upload_images: true,
       skip_upload_screenshots: true
     )
+  end
+
+  def play_json_key
+    path = env!("PLAY_JSON_KEY_PATH")
+    UI.user_error!("Play key file not found: #{path}") unless File.exist?(path)
+    path
   end
 
   # The applicationId from android/app/build.gradle.kts, so a rename needs no change here.
