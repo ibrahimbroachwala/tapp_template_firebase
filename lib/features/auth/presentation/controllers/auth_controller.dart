@@ -1,9 +1,9 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/services/analytics/analytics_events.dart';
-import '../../../../core/services/analytics/analytics_service.dart';
 import '../../data/auth_repository_impl.dart';
 import '../../domain/entities/app_user.dart';
+import '../../../../core/extensions/extensions.dart';
 
 part 'auth_controller.g.dart';
 
@@ -31,16 +31,16 @@ class AuthController extends _$AuthController {
   }
 
   Future<void> _signIn(String method, Future<AppUser?> Function() signIn) async {
-    final analytics = ref.read(analyticsServiceProvider);
-    analytics.capture(AnalyticsEvents.signInStarted, properties: {'method': method});
+    final analytics = ref.analytics;
+    analytics.track(AnalyticsEvents.signInStarted, {'method': method});
 
     state = const AsyncLoading();
     final result = await AsyncValue.guard(signIn);
 
     if (result case AsyncError(:final error)) {
-      analytics.capture(AnalyticsEvents.signInFailed, properties: {'method': method, 'error': error.toString()});
+      analytics.track(AnalyticsEvents.signInFailed, {'method': method, 'error': error.toString()});
     } else if (result.value != null) {
-      analytics.capture(AnalyticsEvents.signInCompleted, properties: {'method': method});
+      analytics.track(AnalyticsEvents.signInCompleted, {'method': method});
     }
     // A null user means the user cancelled: back to idle, no error shown.
     state = result.whenData((_) {});

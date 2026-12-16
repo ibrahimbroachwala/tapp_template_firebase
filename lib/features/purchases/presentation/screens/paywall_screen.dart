@@ -4,11 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/errors/app_exception_l10n.dart';
-import '../../../../core/l10n/l10n.dart';
-import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/extensions/extensions.dart';
 import '../../../../core/services/analytics/analytics_events.dart';
-import '../../../../core/services/analytics/analytics_service.dart';
-import '../../../../core/services/haptics/haptics.dart';
 import '../../../../core/utils/open_url.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../data/revenuecat_purchases_repository.dart';
@@ -39,24 +36,26 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   @override
   void initState() {
     super.initState();
-    ref.read(analyticsServiceProvider).capture(AnalyticsEvents.paywallShown, properties: {'source': widget.source});
+    ref.track(AnalyticsEvents.paywallShown, {'source': widget.source});
   }
 
   Future<void> _purchase(Plan plan) async {
     final l10n = context.l10n;
-    final analytics = ref.read(analyticsServiceProvider);
+    // Read before the await: the screen may be closed by the time the purchase finishes.
+    final analytics = ref.analytics;
+    final haptics = ref.haptics;
     setState(() => _busy = true);
     try {
       final premium = await ref.read(purchasesRepositoryProvider).purchase(plan);
       if (premium) {
-        analytics.capture(AnalyticsEvents.purchaseCompleted, properties: {'plan': plan.id, 'source': widget.source});
-        ref.read(hapticsProvider).success();
+        analytics.track(AnalyticsEvents.purchaseCompleted, {'plan': plan.id, 'source': widget.source});
+        haptics.success();
         if (!mounted) return;
         AppToast.success(l10n.purchaseSuccess);
         context.pop();
       }
     } catch (error) {
-      analytics.capture(AnalyticsEvents.purchaseFailed, properties: {'plan': plan.id, 'error': error.toString()});
+      analytics.track(AnalyticsEvents.purchaseFailed, {'plan': plan.id, 'error': error.toString()});
       AppToast.exception(error);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -68,7 +67,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     setState(() => _busy = true);
     try {
       final premium = await ref.read(purchasesRepositoryProvider).restore();
-      ref.read(analyticsServiceProvider).capture(AnalyticsEvents.purchasesRestored, properties: {'premium': premium});
+      ref.track(AnalyticsEvents.purchasesRestored, {'premium': premium});
       if (!mounted) return;
       if (premium) {
         AppToast.success(l10n.restoreSuccess);
@@ -86,7 +85,6 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final configured = ref.watch(purchasesRepositoryProvider).isConfigured;
 
     return Scaffold(
@@ -95,20 +93,16 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(AppSpacing.xl, 0, AppSpacing.xl, AppSpacing.xl),
           children: [
-            Icon(Icons.workspace_premium_rounded, size: 64, color: theme.colorScheme.primary),
+            Icon(Icons.workspace_premium_rounded, size: 64, color: context.colors.primary),
             verticalSpace(AppSpacing.lg),
-            Text(
-              l10n.paywallTitle,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
+            Text(l10n.paywallTitle, textAlign: TextAlign.center, style: context.textTheme.headlineMedium?.bold),
             verticalSpace(AppSpacing.sm),
-            Text(l10n.paywallSubtitle, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+            Text(l10n.paywallSubtitle, textAlign: TextAlign.center, style: context.textTheme.bodyLarge),
             verticalSpace(AppSpacing.xl),
             for (final feature in [l10n.paywallFeature1, l10n.paywallFeature2, l10n.paywallFeature3])
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.check_circle_rounded, color: theme.colorScheme.primary),
+                leading: Icon(Icons.check_circle_rounded, color: context.colors.primary),
                 title: Text(feature),
               ),
             verticalSpace(AppSpacing.lg),
@@ -175,7 +169,7 @@ class _PlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = context.colors;
     final (name, price) = switch (plan.period) {
       PlanPeriod.weekly => (l10n.planWeekly, l10n.planPerWeek(plan.price)),
       PlanPeriod.monthly => (l10n.planMonthly, l10n.planPerMonth(plan.price)),
@@ -209,6 +203,6 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 24),
-    child: Text(text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+    child: Text(text, textAlign: TextAlign.center, style: context.textTheme.bodyMedium),
   );
 }

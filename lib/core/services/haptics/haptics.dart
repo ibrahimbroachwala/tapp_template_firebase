@@ -7,7 +7,7 @@ part 'haptics.g.dart';
 
 /// Short vibrations for taps and successes. Respects the Settings toggle.
 ///
-///   ref.read(hapticsProvider).tap();
+///   ref.haptics.tap();
 class Haptics {
   const Haptics({required this.enabled});
 

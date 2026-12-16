@@ -2,6 +2,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../extensions/extensions.dart';
+
 /// One widget for every image source. It picks the loader from [source]:
 /// - `https://…png/jpg/webp` → cached network image (cached_network_image)
 /// - `https://….svg`         → network SVG
@@ -86,7 +88,7 @@ class AppImage extends StatelessWidget {
 
   /// A neutral box the size of the image, with an optional centered child.
   Widget _box(BuildContext context, Widget? child) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = context.colors;
     return Container(
       width: width,
       height: height,

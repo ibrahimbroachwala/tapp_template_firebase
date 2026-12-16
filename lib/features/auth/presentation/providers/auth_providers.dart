@@ -1,10 +1,10 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/services/analytics/analytics_events.dart';
-import '../../../../core/services/analytics/analytics_service.dart';
 import '../../../../core/services/prefs/prefs_service.dart';
 import '../../data/auth_repository_impl.dart';
 import '../../domain/entities/app_user.dart';
+import '../../../../core/extensions/extensions.dart';
 
 part 'auth_providers.g.dart';
 
@@ -40,7 +40,7 @@ class GuestMode extends _$GuestMode {
   Future<void> enter() async {
     state = true;
     await ref.read(prefsServiceProvider).setBool(PrefsKeys.guestMode, true);
-    await ref.read(analyticsServiceProvider).capture(AnalyticsEvents.guestModeStarted);
+    ref.track(AnalyticsEvents.guestModeStarted);
   }
 
   Future<void> exit() async {

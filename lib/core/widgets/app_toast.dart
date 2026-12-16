@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:toastification/toastification.dart';
 
 import '../errors/app_exception_l10n.dart';
-import '../l10n/l10n.dart';
+import '../extensions/extensions.dart';
 import '../router/navigator_key.dart';
 import '../theme/app_colors.dart';
 import '../utils/spacing.dart';
@@ -36,7 +36,7 @@ abstract final class AppToast {
   static void info(String message, {BuildContext? context}) => _show(
     context: context,
     icon: Icons.info_rounded,
-    color: (context) => Theme.of(context).colorScheme.primary,
+    color: (context) => context.colors.primary,
     message: (_) => message,
   );
 
@@ -86,7 +86,7 @@ class _Toast extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = context.colors;
     return SafeArea(
       child: Center(
         child: Padding(
@@ -106,10 +106,7 @@ class _Toast extends StatelessWidget {
                     Icon(icon, color: color, size: 20),
                     horizontalSpace(AppSpacing.sm),
                     Flexible(
-                      child: Text(
-                        message,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onInverseSurface),
-                      ),
+                      child: Text(message, style: context.textTheme.bodyMedium?.withColor(scheme.onInverseSurface)),
                     ),
                   ],
                 ),

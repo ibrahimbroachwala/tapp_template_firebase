@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/config/app_config.dart';
-import '../../../../core/l10n/l10n.dart';
+import '../../../../core/extensions/extensions.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/social_sign_in_button.dart';
@@ -52,7 +52,6 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final isGuest = ref.watch(guestModeProvider);
     final appleAvailable = ref.watch(authRepositoryProvider).isAppleSignInAvailable;
 
@@ -73,19 +72,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Icon(
                 Icons.auto_awesome_rounded,
                 size: 72,
-                color: theme.colorScheme.primary,
+                color: context.colors.primary,
               ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
               verticalSpace(AppSpacing.xl),
-              Text(
-                l10n.signInTitle,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
-              ),
+              Text(l10n.signInTitle, textAlign: TextAlign.center, style: context.textTheme.headlineMedium?.bold),
               verticalSpace(AppSpacing.sm),
               Text(
                 l10n.signInSubtitle,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyLarge?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: context.textTheme.bodyLarge?.withColor(context.colors.onSurfaceVariant),
               ),
               const Spacer(flex: 2),
               SocialSignInButton(
@@ -111,7 +106,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Text(
                 AppConfig.appName,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.outline),
+                style: context.textTheme.labelSmall?.withColor(context.colors.outline),
               ),
             ],
           ),

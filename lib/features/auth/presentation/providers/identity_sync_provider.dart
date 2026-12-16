@@ -2,9 +2,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../../core/logging/app_logger.dart';
 import '../../../../core/services/analytics/analytics_events.dart';
-import '../../../../core/services/analytics/analytics_service.dart';
 import '../../../purchases/data/revenuecat_purchases_repository.dart';
 import 'auth_providers.dart';
+import '../../../../core/extensions/extensions.dart';
 
 part 'identity_sync_provider.g.dart';
 
@@ -17,14 +17,14 @@ part 'identity_sync_provider.g.dart';
 void identitySync(Ref ref) {
   ref.listen(currentUserProvider, (previous, user) async {
     if (previous?.id == user?.id) return;
-    final analytics = ref.read(analyticsServiceProvider);
+    final analytics = ref.analytics;
     final purchases = ref.read(purchasesRepositoryProvider);
     try {
       if (user != null) {
         await analytics.identify(userId: user.id, email: user.email, name: user.displayName);
         await purchases.logIn(user.id);
       } else if (previous != null) {
-        await analytics.capture(AnalyticsEvents.signedOut);
+        await analytics.capture(AnalyticsEvents.signedOut); // before reset, so it's tied to the user
         await analytics.reset();
         await purchases.logOut();
       }

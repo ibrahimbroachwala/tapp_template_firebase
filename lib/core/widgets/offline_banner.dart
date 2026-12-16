@@ -2,7 +2,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../l10n/l10n.dart';
+import '../extensions/extensions.dart';
 import '../services/connectivity/connectivity_provider.dart';
 import '../utils/spacing.dart';
 import '../theme/app_spacing.dart';
@@ -17,7 +17,7 @@ class OfflineBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Assume online until we know otherwise, so the bar never flashes at launch.
     final online = ref.watch(isOnlineProvider).value ?? true;
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = context.colors;
 
     return Column(
       children: [

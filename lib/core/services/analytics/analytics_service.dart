@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -49,6 +51,11 @@ class AnalyticsService {
 
   bool get isEnabled => _enabled;
 
+  /// Logs an event without waiting for it: `analytics.track(AnalyticsEvents.x, {'key': value})`.
+  /// From widgets and notifiers, `ref.track(...)` (core/extensions) does the same.
+  void track(String event, [Map<String, Object>? properties]) => unawaited(capture(event, properties: properties));
+
+  /// Like [track], but returns a Future, for when the order matters (e.g. before [reset]).
   Future<void> capture(String event, {Map<String, Object>? properties}) async {
     if (!_enabled) return;
     await _posthog.capture(eventName: event, properties: properties);

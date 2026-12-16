@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 ///   Text(price, style: context.styles.price)
 ///
 /// To add a style: add a field, set it in [of], and add it to [copyWith] and [lerp].
-/// For normal text, use the TextTheme roles instead (`Theme.of(context).textTheme.bodyMedium`).
+/// For normal text, use the TextTheme roles instead (`context.textTheme.bodyMedium`).
 @immutable
 class AppTextStyles extends ThemeExtension<AppTextStyles> {
   const AppTextStyles({required this.price});

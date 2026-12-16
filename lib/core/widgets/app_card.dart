@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_spacing.dart';
+import '../extensions/extensions.dart';
 
 /// A rounded card. Color, elevation and radius come from `cardTheme` in app_theme.dart.
 ///
@@ -28,7 +29,7 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final scheme = context.colors;
     final selected = this.selected;
 
     return Card(

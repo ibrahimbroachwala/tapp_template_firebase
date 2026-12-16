@@ -3,10 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/config/app_config.dart';
-import '../../../../core/l10n/l10n.dart';
+import '../../../../core/extensions/extensions.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/services/analytics/analytics_events.dart';
-import '../../../../core/services/analytics/analytics_service.dart';
 import '../../../../core/services/feedback/feedback_service.dart';
 import '../../../../core/services/haptics/haptics.dart';
 import '../../../../core/services/push/push_service.dart';
@@ -100,9 +99,7 @@ class SettingsScreen extends ConsumerWidget {
                   selected: {ref.watch(appThemeModeProvider)},
                   onSelectionChanged: (selection) {
                     ref.read(appThemeModeProvider.notifier).select(selection.first);
-                    ref
-                        .read(analyticsServiceProvider)
-                        .capture(AnalyticsEvents.themeChanged, properties: {'theme': selection.first.name});
+                    ref.track(AnalyticsEvents.themeChanged, {'theme': selection.first.name});
                   },
                 ),
               ),
@@ -162,7 +159,7 @@ class SettingsScreen extends ConsumerWidget {
           Center(
             child: Text(
               l10n.appVersion(ref.watch(appVersionProvider).value ?? '…'),
-              style: Theme.of(context).textTheme.bodySmall,
+              style: context.textTheme.bodySmall,
             ),
           ),
           verticalSpace(AppSpacing.xl),
@@ -192,7 +189,7 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = context.l10n;
     try {
       final premium = await ref.read(purchasesRepositoryProvider).restore();
-      ref.read(analyticsServiceProvider).capture(AnalyticsEvents.purchasesRestored, properties: {'premium': premium});
+      ref.track(AnalyticsEvents.purchasesRestored, {'premium': premium});
       if (!context.mounted) return;
       premium ? AppToast.success(l10n.restoreSuccess) : AppToast.info(l10n.restoreNothing);
     } catch (error) {
@@ -210,13 +207,13 @@ class SettingsScreen extends ConsumerWidget {
           subject: AppConfig.appName,
           origin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
         );
-    ref.read(analyticsServiceProvider).capture(AnalyticsEvents.appShared, properties: {'outcome': outcome.name});
+    ref.track(AnalyticsEvents.appShared, {'outcome': outcome.name});
   }
 
   Future<void> _sendFeedback(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
     final opened = await ref.read(feedbackServiceProvider).sendFeedback(l10n);
-    ref.read(analyticsServiceProvider).capture(AnalyticsEvents.feedbackOpened, properties: {'opened': opened});
+    ref.track(AnalyticsEvents.feedbackOpened, {'opened': opened});
     if (!opened) AppToast.info(l10n.feedbackNoEmailApp(AppConfig.supportEmail));
   }
 }
@@ -245,9 +242,7 @@ class _NotificationsTile extends ConsumerWidget {
           ? null
           : () async {
               final allowed = await push.requestPermission();
-              ref
-                  .read(analyticsServiceProvider)
-                  .capture(AnalyticsEvents.notificationsPermission, properties: {'granted': allowed});
+              ref.track(AnalyticsEvents.notificationsPermission, {'granted': allowed});
               ref.invalidate(notificationsGrantedProvider);
               if (!allowed) AppToast.info(l10n.notificationsDenied);
             },

@@ -35,6 +35,7 @@ lib/
     config/env.dart          Keys from keys.json (--dart-define-from-file)
     config/app_config.dart   App name, store ids, legal URLs, support email, entitlement id
     errors/                  AppException types + localized messages
+    extensions/              Shorthands: context.colors / textTheme / isDark, ref.track / ref.haptics
     l10n/                    arb/app_en.arb (strings), gen/ (generated), context.l10n
     logging/app_logger.dart  AppLogger.d/i/w/e (errors also go to PostHog)
     router/                  routes.dart (paths) + app_router.dart (go_router + redirects)
@@ -61,7 +62,22 @@ assets/icon/                 App icon + splash source images (placeholders)
 | `AppCard(child:, onTap:, selected:)` | `Card` | `selected: true/false` draws a selection border (paywall plans). |
 | `AppImage(source, width:, height:, circle:, fallback:)` | `Image.network`, `CachedNetworkImage`, `SvgPicture` | Picks the loader from the source: network/asset, PNG/SVG. Has a placeholder and an error fallback. |
 | `verticalSpace(AppSpacing.lg)`, `EdgeInsets.all(AppSpacing.xl)` | `SizedBox(height: 16)`, raw numbers | `AppSpacing` (4–32) and `AppRadius` live in `core/theme/app_spacing.dart`. |
-| `textTheme.titleMedium`, `context.styles.price` | `TextStyle(fontFamily: …)` | See section 13, Fonts. |
+| `context.textTheme.titleMedium`, `context.styles.price` | `TextStyle(fontFamily: …)` | See section 13, Fonts. |
+
+**Shortcuts.** `import '…/core/extensions/extensions.dart';` gives you all of these (plus `context.l10n` and `context.styles`):
+
+| Write | Instead of |
+|---|---|
+| `context.colors.primary` | `Theme.of(context).colorScheme.primary` |
+| `context.textTheme.bodyLarge` | `Theme.of(context).textTheme.bodyLarge` |
+| `context.theme`, `context.isDark` | `Theme.of(context)`, `Theme.of(context).brightness == Brightness.dark` |
+| `context.screenWidth`, `context.screenSize`, `context.safePadding` | `MediaQuery.sizeOf(context).width`, `MediaQuery.paddingOf(context)` |
+| `context.hideKeyboard()` | `FocusManager.instance.primaryFocus?.unfocus()` |
+| `textTheme.titleLarge?.bold`, `?.semiBold`, `?.withColor(c)` | `?.copyWith(fontWeight: FontWeight.bold)`, `?.copyWith(color: c)` |
+| `ref.track(AnalyticsEvents.x, {'key': value})` | `ref.read(analyticsServiceProvider).capture(AnalyticsEvents.x, properties: {...})` |
+| `ref.haptics.tap()`, `ref.analytics.identify(...)` | `ref.read(hapticsProvider).tap()` |
+
+`ref.track` / `ref.haptics` work on both `WidgetRef` (widgets) and `Ref` (notifiers, providers). They read the provider, so use them in callbacks, not in `build`. After an `await` the screen may be gone, so read the service first: `final analytics = ref.analytics; await buy(); analytics.track(...)`.
 
 For a very custom design, change the tokens (`app_colors.dart`, `app_spacing.dart`), the theme (`app_theme.dart`) and the inside of these widgets. Screens don't need to change.
 
@@ -162,7 +178,8 @@ PostHog is the only analytics tool here; there is no Firebase Analytics.
 
 Usage:
 ```dart
-ref.read(analyticsServiceProvider).capture(AnalyticsEvents.paywallShown, properties: {'source': 'home'});
+ref.track(AnalyticsEvents.paywallShown, {'source': 'home'});            // in widgets and notifiers
+analytics.track(AnalyticsEvents.purchaseCompleted, {'plan': plan.id}); // after an await (see Shortcuts)
 ```
 Add event names to `core/services/analytics/analytics_events.dart`. Users are identified on sign-in and reset on sign-out (`identitySyncProvider`). Debug builds are flagged `$internal_or_test_user`.
 
@@ -237,7 +254,7 @@ Fonts are set in `lib/core/theme/` and nowhere else. Screens only use roles, nev
 
 **In widgets:**
 ```dart
-Text('Hello', style: Theme.of(context).textTheme.titleMedium)   // normal text: a TextTheme role
+Text('Hello', style: context.textTheme.titleMedium)              // normal text: a TextTheme role
 Text(price, style: context.styles.price)                         // special text: a named style
 Text('Hi', style: textTheme.bodyMedium?.copyWith(fontSize: 13))   // one-off tweak: copyWith on a role
 ```

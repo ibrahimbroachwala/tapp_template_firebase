@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/l10n/l10n.dart';
+import '../../../../core/extensions/extensions.dart';
 import '../../../../core/router/routes.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../purchases/presentation/providers/purchases_providers.dart';
@@ -21,7 +21,6 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     final user = ref.watch(currentUserProvider);
     final isPremium = ref.watch(isPremiumProvider).value ?? false;
     final name = user?.nameOrEmail;
@@ -54,16 +53,16 @@ class HomeScreen extends ConsumerWidget {
             Text(
               name == null ? l10n.homeGuest : l10n.homeGreeting(name),
               textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+              style: context.textTheme.headlineSmall?.bold,
             ),
             verticalSpace(AppSpacing.sm),
-            Text(l10n.homeStartHere, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+            Text(l10n.homeStartHere, textAlign: TextAlign.center, style: context.textTheme.bodyLarge),
             verticalSpace(AppSpacing.xxl),
             if (isPremium)
               AppCard(
                 padding: EdgeInsets.zero,
                 child: ListTile(
-                  leading: Icon(Icons.workspace_premium_rounded, color: theme.colorScheme.primary),
+                  leading: Icon(Icons.workspace_premium_rounded, color: context.colors.primary),
                   title: Text(l10n.youArePremium),
                 ),
               )

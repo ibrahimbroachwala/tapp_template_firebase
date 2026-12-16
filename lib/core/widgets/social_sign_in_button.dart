@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../utils/spacing.dart';
 import '../theme/app_spacing.dart';
+import '../extensions/extensions.dart';
 
 /// Which provider a [SocialSignInButton] signs in with.
 enum SocialProvider { google, apple }
@@ -25,7 +26,7 @@ class SocialSignInButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isDark = context.isDark;
     final (background, foreground) = switch (provider) {
       // Apple asks for a black button on light backgrounds and a white one on dark.
       SocialProvider.apple => isDark ? (Colors.white, Colors.black) : (Colors.black, Colors.white),
