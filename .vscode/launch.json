@@ -1,0 +1,19 @@
+{
+  // Runs the app with the keys from keys.json (copy keys.example.json first).
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Debug",
+      "request": "launch",
+      "type": "dart",
+      "toolArgs": ["--dart-define-from-file=keys.json"]
+    },
+    {
+      "name": "Release",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "release",
+      "toolArgs": ["--dart-define-from-file=keys.json"]
+    }
+  ]
+}

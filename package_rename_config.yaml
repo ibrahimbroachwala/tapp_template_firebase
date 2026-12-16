@@ -1,0 +1,12 @@
+# Renames the app's display name and bundle / application id on iOS and Android.
+# Edit the values, then run:  dart run package_rename
+# (See README → "Rename the app" for the Dart package name.)
+package_rename_config:
+  android:
+    app_name: "Tapp Template"
+    package_name: "in.tappstudio.template"
+    override_old_package: "in.tappstudio.template"  # the current package; keep in sync after renaming
+  ios:
+    app_name: "Tapp Template"
+    bundle_name: "Tapp Template"
+    package_name: "in.tappstudio.template"

@@ -1,0 +1,8 @@
+{
+  "POSTHOG_API_KEY": "REPLACE_phc_xxx",
+  "POSTHOG_HOST": "https://us.i.posthog.com",
+  "REVENUECAT_IOS_API_KEY": "REPLACE_appl_xxx",
+  "REVENUECAT_ANDROID_API_KEY": "REPLACE_goog_xxx",
+  "GOOGLE_IOS_CLIENT_ID": "REPLACE_xxx.apps.googleusercontent.com",
+  "GOOGLE_WEB_CLIENT_ID": "REPLACE_xxx.apps.googleusercontent.com"
+}

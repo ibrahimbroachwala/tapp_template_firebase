@@ -1,0 +1,105 @@
+name: tapp_template_firebase
+description: "tappStudio Flutter template (Firebase backend)"
+publish_to: 'none'
+
+# version: <name>+<build number>. Bump the build number for every store upload.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # --- UI ---
+  # Since Flutter 3.47 Material lives in its own package (package:flutter/material.dart is deprecated).
+  material_ui: ^1.14.0
+  cupertino_icons: ^2.0.0
+  google_fonts: ^9.0.0
+  flutter_svg: ^2.5.0 # 2.6 conflicts with flutter_launcher_icons 0.14 (cli_util); bump when that is fixed.
+  cached_network_image: ^4.1.1
+  flutter_animate: ^4.5.2
+  toastification: ^3.2.2
+
+  # --- State management + navigation ---
+  flutter_riverpod: ^3.5.0
+  riverpod_annotation: ^4.0.8
+  go_router: ^18.2.1
+
+  # --- Localization ---
+  intl: ^0.20.3
+
+  # --- Backend: Firebase (auth + push). No Firebase Analytics: PostHog only. ---
+  firebase_core: ^5.3.0
+  firebase_auth: ^7.2.0
+  firebase_messaging: ^17.2.0
+  flutter_local_notifications: ^23.2.0
+
+  # --- Sign in ---
+  google_sign_in: ^7.2.0
+  # Apple sign-in uses firebase_auth's own AppleAuthProvider (no extra package).
+
+  # --- Analytics, errors, logging (PostHog only, never Firebase Analytics) ---
+  posthog_flutter: ^6.4.1
+  logger: ^2.8.0
+
+  # --- Purchases ---
+  purchases_flutter: ^12.3.0
+
+  # --- Device + platform helpers ---
+  shared_preferences: ^2.5.6
+  in_app_review: ^2.0.12
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.3
+  package_info_plus: ^10.2.2
+  device_info_plus: ^13.3.0
+  upgrader: ^14.0.0
+  vibration: ^3.3.0
+  connectivity_plus: ^7.3.2
+  # A regular dependency (not dev): main.dart holds the splash with FlutterNativeSplash.preserve.
+  flutter_native_splash: ^2.4.8
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  riverpod_lint: ^3.2.0 # enabled in analysis_options.yaml (plugins:)
+  build_runner: ^2.17.1
+  riverpod_generator: ^4.0.10
+  flutter_launcher_icons: ^0.14.4
+  package_rename: ^1.10.1
+
+flutter:
+  uses-material-design: true
+  # Generates AppLocalizations from lib/core/l10n/arb (see l10n.yaml).
+  generate: true
+  config:
+    # iOS dependencies come from Swift Package Manager, not CocoaPods.
+    enable-swift-package-manager: true
+  assets:
+    - assets/images/
+
+# Launcher icons: replace the PNGs in assets/icon/, then run scripts/icons_splash.sh
+flutter_launcher_icons:
+  image_path: assets/icon/app_icon.png
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  min_sdk_android: 24
+  adaptive_icon_background: '#FFFFFF'
+  adaptive_icon_foreground: assets/icon/app_icon_foreground.png
+
+# Native splash: shown while the app boots (held until the first frame, see app.dart).
+flutter_native_splash:
+  android: true
+  ios: true
+  color: '#FFFFFF'
+  image: assets/icon/splash_logo.png
+  color_dark: '#121212'
+  image_dark: assets/icon/splash_logo.png
+  android_12:
+    color: '#FFFFFF'
+    image: assets/icon/splash_logo.png
+    color_dark: '#121212'
+    image_dark: assets/icon/splash_logo.png

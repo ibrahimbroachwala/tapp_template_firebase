@@ -1,0 +1,8 @@
+# flutter gen-l10n settings. Add a language by dropping app_<code>.arb next to app_en.arb.
+arb-dir: lib/core/l10n/arb
+template-arb-file: app_en.arb
+output-dir: lib/core/l10n/gen
+output-localization-file: app_localizations.dart
+nullable-getter: false
+# Keys a translation is still missing are listed here (build/ is not committed).
+untranslated-messages-file: build/l10n_untranslated.json

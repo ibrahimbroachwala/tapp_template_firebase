@@ -1,0 +1,26 @@
+# Standard Flutter lints + Riverpod's own lints.
+include: package:flutter_lints/flutter.yaml
+
+# riverpod_lint runs as an analysis_server_plugin. Keep the version in sync with pubspec.yaml.
+plugins:
+  riverpod_lint: ^3.2.0
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - lib/core/l10n/gen/**
+    - build/**
+    - android/**
+    - ios/**
+
+linter:
+  rules:
+    prefer_single_quotes: true
+    prefer_const_constructors: true
+    prefer_final_locals: true
+    always_declare_return_types: true
+    avoid_print: true
+
+# `dart format` line length (the code is written for 120 columns).
+formatter:
+  page_width: 120

@@ -1,0 +1,4 @@
+{
+  // Use the Flutter SDK pinned by FVM (.fvmrc).
+  "dart.flutterSdkPath": ".fvm/flutter_sdk"
+}
