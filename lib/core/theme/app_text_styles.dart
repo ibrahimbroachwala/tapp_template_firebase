@@ -1,6 +1,8 @@
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'app_fonts.dart';
+
 /// Named text styles for things Material's TextTheme has no role for
 /// (prices, big counters, Arabic text, …). They live in the theme, so they
 /// follow light/dark mode and a font change happens in one place.
@@ -18,7 +20,7 @@ class AppTextStyles extends ThemeExtension<AppTextStyles> {
 
   /// Builds the styles for one color scheme (called once for light, once for dark).
   factory AppTextStyles.of(ColorScheme colors) => AppTextStyles(
-    price: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600, color: colors.primary),
+    price: GoogleFonts.getFont(AppFonts.heading, fontSize: 18, fontWeight: FontWeight.w600, color: colors.primary),
   );
 
   @override

@@ -248,8 +248,8 @@ Fonts are set in `lib/core/theme/` and nowhere else. Screens only use roles, nev
 
 | Where | What | Default |
 |---|---|---|
-| `app_theme.dart` → `_textTheme` | Heading font (display, headline, `titleLarge`, which includes app bar titles) | Poppins |
-| `app_theme.dart` → `_textTheme` | Body font (everything else: body, labels, buttons) | Inter |
+| `app_fonts.dart` → `AppFonts.heading` | Heading font (display, headline, `titleLarge`, which includes app bar titles) | Poppins |
+| `app_fonts.dart` → `AppFonts.body` | Body font (everything else: body, labels, buttons) | Inter |
 | `app_text_styles.dart` → `AppTextStyles` | Named styles for special text Material has no role for | `price` (paywall) |
 
 **In widgets:**
@@ -260,7 +260,7 @@ Text('Hi', style: textTheme.bodyMedium?.copyWith(fontSize: 13))   // one-off twe
 ```
 Don't call `GoogleFonts.x()` or set `fontFamily` in a widget. It bypasses the theme, so that text won't follow a font change.
 
-**Change fonts:** swap `poppinsTextTheme` / `interTextTheme` for any Google Font (use the same one twice for a single-font app).
+**Change fonts:** set `AppFonts.heading` / `AppFonts.body` to any Google Font name, spelled as on fonts.google.com (e.g. `'DM Sans'`). Use the same one twice for a single-font app.
 
 **Add a named style** (e.g. a big counter or Arabic text): add a field to `AppTextStyles`, set it in `AppTextStyles.of`, and add it to `copyWith` and `lerp`:
 ```dart

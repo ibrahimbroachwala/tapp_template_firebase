@@ -2,6 +2,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'app_fonts.dart';
 import 'app_spacing.dart';
 import 'app_text_styles.dart';
 
@@ -46,8 +47,8 @@ abstract final class AppTheme {
   }
 
   static TextTheme _textTheme(TextTheme base) {
-    final heading = GoogleFonts.poppinsTextTheme(base);
-    final body = GoogleFonts.interTextTheme(base);
+    final heading = GoogleFonts.getTextTheme(AppFonts.heading, base);
+    final body = GoogleFonts.getTextTheme(AppFonts.body, base);
     // Body font everywhere, heading font for the large roles. titleLarge is also
     // used for app bar titles.
     return body.copyWith(
