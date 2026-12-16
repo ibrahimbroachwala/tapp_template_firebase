@@ -20,7 +20,7 @@ A Flutter starter template using **clean architecture**, **Riverpod 3** and **Fi
 | Settings screen | Theme, haptics, notifications, premium/restore, rate, share, feedback, privacy/terms, version, sign in/out |
 | Feedback | In-app feedback form (bug / idea / other + message) stored in **PostHog Surveys**, plus PostHog popup surveys (NPS, ratings) set up from the dashboard |
 | Helpers | In-app review (gated), share, haptics, connectivity, logger, upgrader (soft/force update) |
-| Tooling | FVM-pinned Flutter, launcher icons, native splash, package_rename, build scripts |
+| Tooling | FVM-pinned Flutter, launcher icons, native splash, package_rename, build scripts, fastlane uploads (TestFlight, Play internal/production) |
 | iOS | Swift Package Manager only (no CocoaPods) |
 
 No tests are included, by design.
@@ -51,6 +51,8 @@ lib/
     settings/                Settings screen
     feedback/                In-app feedback form (answers a PostHog survey)
 scripts/                     gen, icons_splash, clean, build_android_apk, build_android_appbundle, build_ios
+fastlane/                    Fastfile: upload to TestFlight / Play (see Release builds)
+Gemfile                      Ruby tools (fastlane)
 assets/icon/                 App icon + splash source images (placeholders)
 ```
 
@@ -323,8 +325,34 @@ All scripts use the FVM-pinned Flutter when FVM is installed, and work from any 
 | `scripts/build_android_apk.sh` | Release APK → `build/app/outputs/flutter-apk/app-release.apk` |
 | `scripts/build_android_appbundle.sh` | Release App Bundle for Play → `build/app/outputs/bundle/release/app-release.aab` |
 | `scripts/build_ios.sh` | Release `.ipa` for App Store Connect → `build/ios/ipa/` |
+| `bundle exec fastlane …` | Build and upload to TestFlight / Play. See **Upload with fastlane** below |
 
 Release builds use `--dart-define-from-file=keys.json --obfuscate --split-debug-info=build/symbols/<platform>`. Keep `build/symbols/` from each release so you can de-obfuscate stack traces.
+
+### Upload with fastlane
+
+[fastlane](https://fastlane.tools) builds with the scripts above, then uploads. It runs on your Mac (Intel or Apple Silicon) with your own Xcode signing, so there's no certificates repo or CI to set up.
+
+| Command | Does |
+|---|---|
+| `bundle exec fastlane ios beta` | `build_ios.sh`, then uploads to **TestFlight**. Submit the same build for App Store review in App Store Connect. |
+| `bundle exec fastlane android internal` | `build_android_appbundle.sh`, then uploads to Play **internal testing** |
+| `bundle exec fastlane android production` | Uploads to Play **production as a draft**: review it and press **Roll out** in the Play Console |
+| `bundle exec fastlane android production rollout:0.2` | Uploads to production and releases it to **20%** of users (raise it later in the Play Console) |
+
+Only the build is uploaded. Store text, screenshots and release notes stay in App Store Connect / the Play Console.
+
+**One-time setup**
+1. Ruby 3.3 or newer (`ruby -v`; macOS's built-in Ruby is too old, use [rbenv](https://github.com/rbenv/rbenv) or Homebrew). Then `bundle install` in the project folder, and commit the `Gemfile.lock` it creates.
+2. `cp fastlane/.env.example fastlane/.env` (gitignored) and fill it in. Keep the key files outside the repo, e.g. in `~/.keys/`.
+3. **iOS key:** App Store Connect → **Users and Access → Integrations → App Store Connect API** → generate a key with the **App Manager** role. Put its Key ID and Issuer ID in `.env`, download the `.p8` (only possible once) and set `ASC_KEY_PATH` to it.
+4. **Android key:** in Google Cloud, create a service account in any project, enable the **Google Play Android Developer API** there, and create a JSON key for it. Then **Play Console → Users and permissions → Invite new users** → the service account's email, with release permissions for this app. Set `PLAY_JSON_KEY_PATH` to the JSON file.
+
+**Before each upload**, raise the build number in `pubspec.yaml` (`version: 1.0.0+1` → `1.0.0+2`). Both stores reject a build number they have already received.
+
+**Play Store limits fastlane can't skip:**
+- The app must already exist in the Play Console, and its **first** `.aab` must be uploaded by hand (any track). After that, fastlane can upload.
+- New personal developer accounts must run a closed test (12+ testers for 14 days) before Google allows production. Until then, use `internal`.
 
 ## Notes
 

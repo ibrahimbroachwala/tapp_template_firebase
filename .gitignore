@@ -58,3 +58,11 @@ android/key.properties
 
 # FVM
 .fvm/
+
+# fastlane: keys and generated files
+fastlane/.env
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/README.md
+fastlane/test_output
+*.p8

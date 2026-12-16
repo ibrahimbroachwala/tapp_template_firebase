@@ -1,0 +1,95 @@
+# Uploads release builds to the stores. Builds come from the scripts in scripts/,
+# so a store build here is the same as one built by hand.
+#
+#   bundle exec fastlane ios beta                        → TestFlight
+#   bundle exec fastlane android internal                → Play internal testing
+#   bundle exec fastlane android production              → Play production, as a draft
+#   bundle exec fastlane android production rollout:0.2  → Play production, live for 20% of users
+#
+# Keys: fastlane/.env (copy fastlane/.env.example). Setup: README → Release builds.
+# Before each upload, raise the build number in pubspec.yaml (`version: 1.0.0+2`):
+# both stores reject a build number they have already seen.
+
+ROOT = File.expand_path("..", __dir__)
+
+# Runs one of the project's scripts (they set up FVM, keys and code generation).
+def run_script(name)
+  sh(File.join(ROOT, "scripts", name))
+end
+
+# Reads a required value from fastlane/.env, with a clear message when it's missing.
+def env!(name)
+  value = ENV[name].to_s.strip
+  UI.user_error!("#{name} is not set. Copy fastlane/.env.example to fastlane/.env and fill it in.") if value.empty?
+  value
+end
+
+platform :ios do
+  desc "Build the .ipa and upload it to TestFlight"
+  lane :beta do
+    # Check the key first, so a missing setting fails before a long build.
+    api_key = app_store_connect_api_key(
+      key_id: env!("ASC_KEY_ID"),
+      issuer_id: env!("ASC_ISSUER_ID"),
+      key_filepath: env!("ASC_KEY_PATH")
+    )
+
+    run_script("build_ios.sh")
+    ipa = Dir[File.join(ROOT, "build/ios/ipa/*.ipa")].max_by { |f| File.mtime(f) }
+    UI.user_error!("No .ipa found in build/ios/ipa") unless ipa
+
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: ipa,
+      # Don't wait for Apple's processing (it can take a while): you get an email when it's ready.
+      skip_waiting_for_build_processing: true
+    )
+    # The same build can be submitted for App Store review from App Store Connect.
+  end
+end
+
+platform :android do
+  desc "Build the .aab and upload it to Play internal testing"
+  lane :internal do
+    upload_aab(track: "internal", release_status: "completed")
+  end
+
+  desc "Build the .aab and upload it to Play production (draft by default; rollout:0.2 releases to 20%)"
+  lane :production do |options|
+    rollout = options[:rollout]
+    if rollout
+      upload_aab(track: "production", release_status: "inProgress", rollout: rollout.to_s)
+    else
+      # A draft: review it and press "Roll out" in the Play Console.
+      upload_aab(track: "production", release_status: "draft")
+    end
+  end
+
+  private_lane :upload_aab do |options|
+    # Check the key first, so a missing setting fails before a long build.
+    json_key = env!("PLAY_JSON_KEY_PATH")
+    UI.user_error!("Play key file not found: #{json_key}") unless File.exist?(json_key)
+    package_name = android_package_name
+
+    run_script("build_android_appbundle.sh")
+    upload_to_play_store(
+      json_key: json_key,
+      package_name: package_name,
+      aab: File.join(ROOT, "build/app/outputs/bundle/release/app-release.aab"),
+      track: options[:track],
+      release_status: options[:release_status],
+      rollout: options[:rollout],
+      # Only the build. Store listing text, screenshots and release notes stay in the Play Console.
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+
+  # The applicationId from android/app/build.gradle.kts, so a rename needs no change here.
+  def android_package_name
+    gradle = File.read(File.join(ROOT, "android/app/build.gradle.kts"), encoding: "UTF-8")
+    gradle[/applicationId\s*=\s*"([^"]+)"/, 1] || UI.user_error!("applicationId not found in build.gradle.kts")
+  end
+end
