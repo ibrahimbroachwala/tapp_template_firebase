@@ -292,6 +292,84 @@ abstract class AppLocalizations {
   /// **'Send feedback'**
   String get sendFeedback;
 
+  /// No description provided for @feedbackTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get feedbackTitle;
+
+  /// No description provided for @feedbackIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Found a bug or have an idea? We read every message.'**
+  String get feedbackIntro;
+
+  /// No description provided for @feedbackTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get feedbackTypeLabel;
+
+  /// No description provided for @feedbackTypeBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug'**
+  String get feedbackTypeBug;
+
+  /// No description provided for @feedbackTypeIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Idea'**
+  String get feedbackTypeIdea;
+
+  /// No description provided for @feedbackTypeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get feedbackTypeOther;
+
+  /// No description provided for @feedbackMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message'**
+  String get feedbackMessageLabel;
+
+  /// No description provided for @feedbackMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A feature you\'d like, or something we could do better'**
+  String get feedbackMessageHint;
+
+  /// No description provided for @feedbackBugHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened, and what did you expect?'**
+  String get feedbackBugHint;
+
+  /// No description provided for @feedbackMessageRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write a message.'**
+  String get feedbackMessageRequired;
+
+  /// No description provided for @feedbackSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get feedbackSubmit;
+
+  /// No description provided for @feedbackThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for the feedback!'**
+  String get feedbackThanks;
+
+  /// No description provided for @feedbackEmailInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Email us instead'**
+  String get feedbackEmailInstead;
+
   /// No description provided for @feedbackNoEmailApp.
   ///
   /// In en, this message translates to:

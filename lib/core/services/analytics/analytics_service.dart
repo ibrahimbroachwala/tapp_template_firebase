@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../config/app_config.dart';
 import '../../config/env.dart';
@@ -90,6 +91,43 @@ class AnalyticsService {
       // Never let error reporting throw.
       AppLogger.w('PostHog captureException failed: $e');
     }
+  }
+
+  // --- Surveys ---
+  // Our own screens can answer a PostHog "API" survey, so responses show up in
+  // PostHog → Surveys → Results next to the user, device and session replay.
+  // (Popup surveys created in PostHog need none of this: the SDK shows them itself.)
+
+  /// Call when the survey screen opens.
+  Future<void> surveyShown(String surveyId) => capture('survey shown', properties: {r'$survey_id': surveyId});
+
+  /// Call when the survey screen closes without an answer.
+  Future<void> surveyDismissed(String surveyId) async {
+    if (!_enabled) return;
+    await _posthog.capture(
+      eventName: 'survey dismissed',
+      properties: {r'$survey_id': surveyId},
+      userProperties: {'\$survey_dismissed/$surveyId': true},
+    );
+  }
+
+  /// Sends one response. [answers] are in the survey's question order (null = skipped),
+  /// as text: ratings like "4", choices by their label in PostHog.
+  Future<void> surveySent(String surveyId, List<String?> answers) async {
+    if (!_enabled) return;
+    await _posthog.capture(
+      eventName: 'survey sent',
+      properties: {
+        r'$survey_id': surveyId,
+        r'$survey_submission_id': const Uuid().v4(),
+        r'$survey_completed': true,
+        // PostHog's index-based format: $survey_response, $survey_response_1, $survey_response_2, ...
+        for (final (index, answer) in answers.indexed)
+          (index == 0 ? r'$survey_response' : '\$survey_response_$index'): ?answer,
+      },
+      // Marks the person as having answered, so PostHog's targeting can skip them.
+      userProperties: {'\$survey_responded/$surveyId': true},
+    );
   }
 
   /// PostHog feature flags, e.g. to roll out a feature to some users only.

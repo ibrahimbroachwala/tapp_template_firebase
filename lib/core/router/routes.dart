@@ -5,4 +5,5 @@ abstract final class Routes {
   static const signIn = '/sign-in';
   static const settings = '/settings';
   static const paywall = '/paywall';
+  static const feedback = '/feedback';
 }

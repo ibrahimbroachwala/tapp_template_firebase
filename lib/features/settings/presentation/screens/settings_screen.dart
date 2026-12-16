@@ -131,7 +131,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.mail_outline_rounded),
+                leading: const Icon(Icons.feedback_outlined),
                 title: Text(l10n.sendFeedback),
                 onTap: () => _sendFeedback(context, ref),
               ),
@@ -211,6 +211,11 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Future<void> _sendFeedback(BuildContext context, WidgetRef ref) async {
+    // In-app form when a PostHog feedback survey is set up, email otherwise.
+    if (AppConfig.feedbackSurveyId.isNotEmpty && ref.analytics.isEnabled) {
+      await context.push(Routes.feedback);
+      return;
+    }
     final l10n = context.l10n;
     final opened = await ref.read(feedbackServiceProvider).sendFeedback(l10n);
     ref.track(AnalyticsEvents.feedbackOpened, {'opened': opened});

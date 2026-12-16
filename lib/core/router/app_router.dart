@@ -8,6 +8,7 @@ import '../../features/auth/presentation/screens/sign_in_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/purchases/presentation/screens/paywall_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/feedback/presentation/screens/feedback_screen.dart';
 import 'navigator_key.dart';
 import 'routes.dart';
 
@@ -48,6 +49,7 @@ GoRouter router(Ref ref) {
       GoRoute(path: Routes.home, name: 'home', builder: (_, _) => const HomeScreen()),
       GoRoute(path: Routes.signIn, name: 'sign_in', builder: (_, _) => const SignInScreen()),
       GoRoute(path: Routes.settings, name: 'settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(path: Routes.feedback, name: 'feedback', builder: (_, _) => const FeedbackScreen()),
       GoRoute(
         path: Routes.paywall,
         name: 'paywall',

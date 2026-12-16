@@ -61,6 +61,7 @@ dependencies:
   connectivity_plus: ^7.3.2
   # A regular dependency (not dev): main.dart holds the splash with FlutterNativeSplash.preserve.
   flutter_native_splash: ^2.4.8
+  uuid: ^4.7.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0

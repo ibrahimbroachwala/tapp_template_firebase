@@ -116,6 +116,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sendFeedback => 'Send feedback';
 
   @override
+  String get feedbackTitle => 'Send feedback';
+
+  @override
+  String get feedbackIntro => 'Found a bug or have an idea? We read every message.';
+
+  @override
+  String get feedbackTypeLabel => 'What is it about?';
+
+  @override
+  String get feedbackTypeBug => 'Bug';
+
+  @override
+  String get feedbackTypeIdea => 'Idea';
+
+  @override
+  String get feedbackTypeOther => 'Other';
+
+  @override
+  String get feedbackMessageLabel => 'Your message';
+
+  @override
+  String get feedbackMessageHint => 'A feature you\'d like, or something we could do better';
+
+  @override
+  String get feedbackBugHint => 'What happened, and what did you expect?';
+
+  @override
+  String get feedbackMessageRequired => 'Please write a message.';
+
+  @override
+  String get feedbackSubmit => 'Send';
+
+  @override
+  String get feedbackThanks => 'Thanks for the feedback!';
+
+  @override
+  String get feedbackEmailInstead => 'Email us instead';
+
+  @override
   String feedbackNoEmailApp(String email) {
     return 'No email app found. Write to us at $email';
   }

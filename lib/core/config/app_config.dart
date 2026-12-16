@@ -23,6 +23,11 @@ abstract final class AppConfig {
   /// Null = soft updates only (the dialog can be postponed).
   static const String? minAppVersion = null;
 
+  /// PostHog "API" survey that stores in-app feedback (Settings → Send feedback).
+  /// Empty = "Send feedback" opens an email to [supportEmail] instead.
+  /// Setup: README → PostHog → In-app feedback.
+  static const feedbackSurveyId = '';
+
   /// PostHog session replay. Off by default; texts and images are masked when on.
   static const enableSessionReplay = false;
 }

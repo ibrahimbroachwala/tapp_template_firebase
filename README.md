@@ -17,7 +17,8 @@ A Flutter starter template using **clean architecture**, **Riverpod 3** and **Fi
 | Push | Firebase Cloud Messaging + local notifications |
 | UI | Material 3 light/dark theme (`material_ui`), Google Fonts, toasts, offline banner |
 | Localization | `flutter gen-l10n`, English to start, `context.l10n.xyz` |
-| Settings screen | Theme, haptics, notifications, premium/restore, rate, share, feedback email, privacy/terms, version, sign in/out |
+| Settings screen | Theme, haptics, notifications, premium/restore, rate, share, feedback, privacy/terms, version, sign in/out |
+| Feedback | In-app feedback form (bug / idea / other + message) stored in **PostHog Surveys**, plus PostHog popup surveys (NPS, ratings) set up from the dashboard |
 | Helpers | In-app review (gated), share, haptics, connectivity, logger, upgrader (soft/force update) |
 | Tooling | FVM-pinned Flutter, launcher icons, native splash, package_rename, build scripts |
 | iOS | Swift Package Manager only (no CocoaPods) |
@@ -48,6 +49,7 @@ lib/
     purchases/               domain (Plan, PurchasesRepository) · data (RevenueCat) · presentation (paywall)
     home/                    Placeholder home screen
     settings/                Settings screen
+    feedback/                In-app feedback form (answers a PostHog survey)
 scripts/                     gen, icons_splash, clean, build_android_apk, build_android_appbundle, build_ios
 assets/icon/                 App icon + splash source images (placeholders)
 ```
@@ -182,6 +184,25 @@ ref.track(AnalyticsEvents.paywallShown, {'source': 'home'});            // in wi
 analytics.track(AnalyticsEvents.purchaseCompleted, {'plan': plan.id}); // after an await (see Shortcuts)
 ```
 Add event names to `core/services/analytics/analytics_events.dart`. Users are identified on sign-in and reset on sign-out (`identitySyncProvider`). Debug builds are flagged `$internal_or_test_user`.
+
+### In-app feedback (PostHog Surveys)
+
+**Settings → Send feedback** opens a form for bugs, feature requests and ideas: a category (Bug / Idea / Other) and a message. Feature requests go under Idea. Each response goes to a PostHog survey, so you read them in **PostHog → Surveys → Results**, next to the user, app version, device and (if on) their session replay. Responses sent offline are queued and sent later.
+
+Set it up once per app:
+1. **PostHog → Surveys → New survey**. Under **Presentation** choose **API** (the app draws the form, PostHog only stores answers).
+2. Add exactly these questions, **in this order** (the app sends answers by position):
+   1. **Single choice** with the choices `Bug`, `Idea`, `Other`, spelled exactly like that
+   2. **Open text** (e.g. "Your message")
+3. **Launch** the survey and copy its ID (the last part of the survey's URL) into `AppConfig.feedbackSurveyId` in `lib/core/config/app_config.dart`.
+
+Until `feedbackSurveyId` is set (or without a PostHog key), **Send feedback** opens an email to `AppConfig.supportEmail` instead. The form also has an "Email us instead" link.
+
+There's no star rating on purpose: it looks like a store rating, and people who feel they've already rated the app are less likely to rate it in the store. Ask for store reviews with `ReviewService` after good moments instead (section 11).
+
+To change the questions, edit `lib/features/feedback/presentation/screens/feedback_screen.dart` and keep the survey's questions in the same order.
+
+**Popup surveys need no code.** Surveys are on in the PostHog SDK and the app already has `PosthogObserver`, so any survey you create in PostHog with the **Popover** presentation (NPS, "rate this feature", …) shows in the app with no release. Target it by event (e.g. after `purchase_completed`), by screen, or by user property.
 
 ## 8. RevenueCat (purchases)
 
